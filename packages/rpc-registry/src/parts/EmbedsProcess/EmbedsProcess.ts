@@ -1,9 +1,10 @@
 import { RpcId } from '@lvce-editor/constants'
+import type { RpcResult } from '../RpcResult/RpcResult.ts'
 import * as RpcFactory from '../RpcFactory/RpcFactory.ts'
 
 export const { dispose, invoke, invokeAndTransfer, set } = RpcFactory.create(RpcId.EmbedsProcess)
 
-export const createWebContentsView = async (restoreId: number, fallThroughKeyBindings: any): Promise<any> => {
+export const createWebContentsView = async (restoreId: number, fallThroughKeyBindings: unknown): Promise<RpcResult> => {
   return invoke('ElectronWebContentsView.createWebContentsView', restoreId, fallThroughKeyBindings)
 }
 
@@ -15,7 +16,7 @@ export const resizeWebContentsView = async (id: number, x: number, y: number, wi
   return invoke('ElectronWebContentsView.resizeWebContentsView', id, x, y, width, height)
 }
 
-export const setIframeSrcFallback = async (id: number, error: any): Promise<void> => {
+export const setIframeSrcFallback = async (id: number, error: unknown): Promise<void> => {
   return invoke('ElectronWebContentsView.setIframeSrcFallback', id, error)
 }
 

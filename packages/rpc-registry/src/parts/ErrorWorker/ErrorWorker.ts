@@ -9,6 +9,6 @@ export interface PrettyError {
   readonly stack: string | undefined
 }
 
-export const prepare = async (error: any): Promise<PrettyError> => {
+export const prepare = async (error: unknown): Promise<PrettyError> => {
   return invoke('Errors.prepare', error)
 }

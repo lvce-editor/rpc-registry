@@ -1,4 +1,5 @@
 import { RpcId } from '@lvce-editor/constants'
+import type { RpcResult } from '../RpcResult/RpcResult.ts'
 import * as RpcFactory from '../RpcFactory/RpcFactory.ts'
 
 export const { dispose, invoke, invokeAndTransfer, registerMockRpc, set } = RpcFactory.create(RpcId.FileSystemWorker)
@@ -7,7 +8,7 @@ export const remove = async (dirent: string): Promise<void> => {
   return invoke('FileSystem.remove', dirent)
 }
 
-export const readDirWithFileTypes = async (uri: string): Promise<readonly any[]> => {
+export const readDirWithFileTypes = async (uri: string): Promise<readonly RpcResult[]> => {
   return invoke('FileSystem.readDirWithFileTypes', uri)
 }
 
@@ -19,7 +20,7 @@ export const getRealPath = async (path: string): Promise<string> => {
   return invoke('FileSystem.getRealPath', path)
 }
 
-export const stat = async (dirent: string): Promise<any> => {
+export const stat = async (dirent: string): Promise<RpcResult> => {
   return invoke('FileSystem.stat', dirent)
 }
 
