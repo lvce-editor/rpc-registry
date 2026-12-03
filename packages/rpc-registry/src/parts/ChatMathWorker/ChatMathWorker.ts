@@ -1,3 +1,4 @@
+import type { RpcResult } from '../RpcResult/RpcResult.ts'
 import * as RpcFactory from '../RpcFactory/RpcFactory.ts'
 
 export const { dispose, invoke, invokeAndTransfer, registerMockRpc, set } = RpcFactory.create(6007)
@@ -13,10 +14,10 @@ export interface MessageMathInlineNode {
   readonly type: 'math-inline'
 }
 
-export const getMathBlockDom = async (node: MessageMathBlockNode): Promise<any> => {
+export const getMathBlockDom = async (node: MessageMathBlockNode): Promise<RpcResult> => {
   return invoke('ChatMath.getMathBlockDom', node)
 }
 
-export const getMathInlineDom = async (node: MessageMathInlineNode): Promise<any> => {
+export const getMathInlineDom = async (node: MessageMathInlineNode): Promise<RpcResult> => {
   return invoke('ChatMath.getMathInlineDom', node)
 }

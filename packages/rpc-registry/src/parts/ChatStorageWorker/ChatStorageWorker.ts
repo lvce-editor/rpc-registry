@@ -1,13 +1,14 @@
 import { RpcId } from '@lvce-editor/constants'
+import type { RpcResult } from '../RpcResult/RpcResult.ts'
 import * as RpcFactory from '../RpcFactory/RpcFactory.ts'
 
 export const { dispose, invoke, invokeAndTransfer, registerMockRpc, set } = RpcFactory.create(RpcId.ChatStorageWorker)
 
-export const save = async (options: any): Promise<any> => {
+export const save = async (options: unknown): Promise<RpcResult> => {
   return invoke('ChatStorage.save', options)
 }
 
-export const get = async (options: any): Promise<any> => {
+export const get = async (options: unknown): Promise<RpcResult> => {
   return invoke('ChatStorage.get', options)
 }
 

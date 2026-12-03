@@ -1,5 +1,6 @@
 import type { Rpc } from '@lvce-editor/rpc'
 import type { LazyRpc } from '../LazyRpc/LazyRpc.ts'
+import type { RpcResult } from '../RpcResult/RpcResult.ts'
 import * as RpcRegistry from '../RpcRegistry/RpcRegistry.ts'
 
 export const createLazyRpc = (rpcId: number): LazyRpc => {
@@ -56,11 +57,11 @@ export const createLazyRpc = (rpcId: number): LazyRpc => {
     dispose(): Promise<void> {
       return clear(undefined, false)
     },
-    async invoke(method: string, ...params: readonly any[]): Promise<any> {
+    async invoke(method: string, ...params: readonly unknown[]): Promise<RpcResult> {
       const rpc = await ensureRpc()
       return rpc.invoke(method, ...params)
     },
-    async invokeAndTransfer(method: string, ...params: readonly any[]): Promise<any> {
+    async invokeAndTransfer(method: string, ...params: readonly unknown[]): Promise<RpcResult> {
       const rpc = await ensureRpc()
       return rpc.invokeAndTransfer(method, ...params)
     },

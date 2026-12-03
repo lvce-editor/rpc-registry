@@ -17,7 +17,7 @@ export interface SettingItem {
   readonly options?: readonly SettingItemOption[]
   readonly type: number
   readonly validationId: number
-  readonly value: any
+  readonly value: unknown
 }
 
 export interface Tab {

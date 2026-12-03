@@ -1,12 +1,13 @@
+import type { RpcResult } from '../RpcResult/RpcResult.ts'
 import * as RpcFactory from '../RpcFactory/RpcFactory.ts'
 
 export const { dispose, invoke, invokeAndTransfer, registerMockRpc, set } = RpcFactory.create(6040)
 
-export const createOauthServer = async (options: any): Promise<any> => {
+export const createOauthServer = async (options: unknown): Promise<RpcResult> => {
   return invoke('OAuthServer.create', options)
 }
 
-export const disposeOauthServer = async (options: any): Promise<any> => {
+export const disposeOauthServer = async (options: unknown): Promise<RpcResult> => {
   return invoke('OAuthServer.dispose', options)
 }
 

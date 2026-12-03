@@ -10,26 +10,20 @@ export const create = (rpcId: number): RpcFactoryResult => {
       const rpc = RpcRegistry.get(rpcId)
       await rpc.dispose()
     },
-    // @ts-ignore
     invoke(method, ...params) {
       const rpc = RpcRegistry.get(rpcId)
-      // @ts-ignore
       return rpc.invoke(method, ...params)
     },
-    // @ts-ignore
     invokeAndTransfer(method, ...params) {
       const rpc = RpcRegistry.get(rpcId)
-      // @ts-ignore
       return rpc.invokeAndTransfer(method, ...params)
     },
     registerMockRpc(commandMap): DisposableMockRpc {
-      const mockRpc = createMockRpc({ commandMap })
+      const mockRpc = createMockRpc({ commandMap }) as DisposableMockRpc
       RpcRegistry.set(rpcId, mockRpc)
-      // @ts-ignore
-      mockRpc[Symbol.dispose] = () => {
+      mockRpc[Symbol.dispose] = (): void => {
         RpcRegistry.remove(rpcId)
       }
-      // @ts-ignore
       return mockRpc
     },
     set(rpc) {
