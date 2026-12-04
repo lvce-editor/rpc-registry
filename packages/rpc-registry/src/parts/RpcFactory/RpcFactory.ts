@@ -5,9 +5,12 @@ import type { RpcFactoryResult } from '../RpcFactoryResult/RpcFactoryResult.ts'
 import * as RpcRegistry from '../RpcRegistry/RpcRegistry.ts'
 
 export const create = (rpcId: number): RpcFactoryResult => {
+  // Set by set() only: a mock rpc from registerMockRpc does not count as connected.
+  let connected = false
   return {
     async dispose() {
       const rpc = RpcRegistry.get(rpcId)
+      connected = false
       await rpc.dispose()
     },
     invoke(method, ...params) {
@@ -17,6 +20,9 @@ export const create = (rpcId: number): RpcFactoryResult => {
     invokeAndTransfer(method, ...params) {
       const rpc = RpcRegistry.get(rpcId)
       return rpc.invokeAndTransfer(method, ...params)
+    },
+    isConnected() {
+      return connected
     },
     registerMockRpc(commandMap): DisposableMockRpc {
       const mockRpc = createMockRpc({ commandMap }) as DisposableMockRpc
@@ -28,6 +34,7 @@ export const create = (rpcId: number): RpcFactoryResult => {
     },
     set(rpc) {
       RpcRegistry.set(rpcId, rpc)
+      connected = true
     },
   }
 }
