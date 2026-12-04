@@ -1,4 +1,5 @@
 import { RpcId } from '@lvce-editor/constants'
+import type { RpcResult } from '../RpcResult/RpcResult.ts'
 import { createLazyRpc } from '../CreateLazyRpc/CreateLazyRpc.ts'
 
 const rpc = createLazyRpc(RpcId.FindWidgetWorker)
@@ -17,7 +18,7 @@ export const diffInstance = async (instanceId: string): Promise<readonly number[
   return invoke('FindWidget.diffInstance', instanceId)
 }
 
-export const renderInstance = async (instanceId: string, diffResult: readonly number[]): Promise<readonly (readonly any[])[]> => {
+export const renderInstance = async (instanceId: string, diffResult: readonly number[]): Promise<readonly (readonly RpcResult[])[]> => {
   return invoke('FindWidget.renderInstance', instanceId, diffResult)
 }
 

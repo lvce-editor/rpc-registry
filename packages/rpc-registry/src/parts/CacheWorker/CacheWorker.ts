@@ -27,6 +27,7 @@ type DatabaseKey = string | number | Readonly<Date> | Readonly<ArrayBuffer> | Re
 
 export const getCacheStorageItem = async (
   request: CacheRequest,
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- Preserve the existing CacheWorker positional API.
   cacheName?: string,
   bucketName?: string,
   bucketOptions?: Readonly<StorageBucketOptions>,
@@ -36,6 +37,7 @@ export const getCacheStorageItem = async (
 
 export const getCacheStorageJsonItem = async (
   request: CacheRequest,
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- Preserve the existing CacheWorker positional API.
   cacheName?: string,
   bucketName?: string,
   bucketOptions?: Readonly<StorageBucketOptions>,
@@ -43,6 +45,8 @@ export const getCacheStorageJsonItem = async (
   return invoke('Cache.getCacheStorageJsonItem', request, cacheName, bucketName, bucketOptions)
 }
 
+// Preserve the positional API used by existing CacheWorker clients.
+// eslint-disable-next-line unicorn/prefer-options-parameter
 export const removeCacheStorageItem = async (request: CacheRequest, cacheName?: string, bucketName?: string, bucketOptions?: Readonly<StorageBucketOptions>): Promise<boolean> => {
   return invoke('Cache.removeCacheStorageItem', request, cacheName, bucketName, bucketOptions)
 }
@@ -50,6 +54,7 @@ export const removeCacheStorageItem = async (request: CacheRequest, cacheName?: 
 export const setCacheStorageItem = async (
   request: CacheRequest,
   value: BodyInit,
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- Preserve the existing CacheWorker positional API.
   cacheName?: string,
   headers?: Readonly<CacheHeaders>,
   bucketName?: string,
@@ -61,6 +66,7 @@ export const setCacheStorageItem = async (
 export const setCacheStorageJsonItem = async (
   request: CacheRequest,
   value: unknown,
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- Preserve the existing CacheWorker positional API.
   cacheName?: string,
   bucketName?: string,
   bucketOptions?: Readonly<StorageBucketOptions>,

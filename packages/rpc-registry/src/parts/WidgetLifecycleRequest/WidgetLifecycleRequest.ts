@@ -1,5 +1,5 @@
 export interface WidgetLifecycleAttachRequest {
-  readonly commands: readonly (readonly any[])[]
+  readonly commands: readonly (readonly unknown[])[]
   readonly editorUid: number
   readonly instanceId: string
   readonly intentSequence: number

@@ -1,4 +1,5 @@
 import { RpcId } from '@lvce-editor/constants'
+import type { RpcResult } from '../RpcResult/RpcResult.ts'
 import * as RpcFactory from '../RpcFactory/RpcFactory.ts'
 
 export const { dispose, invoke, invokeAndTransfer, registerMockRpc, set } = RpcFactory.create(RpcId.ExtensionManagementWorker)
@@ -50,11 +51,11 @@ export const disableWorkspace = (id: string): Promise<void> => {
   return invoke('Extensions.disableWorkspace', id)
 }
 
-export const getExtension = (id: string): Promise<any> => {
+export const getExtension = (id: string): Promise<RpcResult> => {
   return invoke(`Extensions.getExtension`, id)
 }
 
-export const getLanguages = (platform: number, assetDir: string): Promise<any> => {
+export const getLanguages = (platform: number, assetDir: string): Promise<RpcResult> => {
   return invoke('Extensions.getLanguages', platform, assetDir)
 }
 
@@ -70,7 +71,7 @@ export const invalidateExtensionsCache = (): Promise<void> => {
   return invoke(`Extensions.invalidateExtensionsCache`)
 }
 
-export const getRunningExtensions = async (assetDir: string, platform: number): Promise<readonly any[]> => {
+export const getRunningExtensions = async (assetDir: string, platform: number): Promise<readonly RpcResult[]> => {
   return invoke('Extensions.getRunningExtensions', assetDir, platform)
 }
 

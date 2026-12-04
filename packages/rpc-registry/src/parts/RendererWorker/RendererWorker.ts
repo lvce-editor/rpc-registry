@@ -1,6 +1,7 @@
 import * as Assert from '@lvce-editor/assert'
 import { InputSource, RpcId } from '@lvce-editor/constants'
 import { LazyTransferMessagePortRpcParent, PlainMessagePortRpc, WebWorkerRpcClient, type Rpc } from '@lvce-editor/rpc'
+import type { RpcResult } from '../RpcResult/RpcResult.ts'
 import type { WidgetLifecycleAttachRequest, WidgetLifecycleRemoveRequest } from '../WidgetLifecycleRequest/WidgetLifecycleRequest.ts'
 import * as AuthProcess from '../AuthProcess/AuthProcess.ts'
 import * as ClipBoardWorker from '../ClipBoardWorker/ClipBoardWorker.ts'
@@ -19,7 +20,7 @@ import * as TextMeasurementWorker from '../TextMeasurementWorker/TextMeasurement
 
 export const { dispose, invoke, invokeAndTransfer, registerMockRpc, set } = RpcFactory.create(RpcId.RendererWorker)
 
-export const initializeRendererWorkerForWorker = async (commandMap: Readonly<Record<string, (...args: any[]) => any>>): Promise<void> => {
+export const initializeRendererWorkerForWorker = async (commandMap: Readonly<Record<string, (...args: never[]) => unknown>>): Promise<void> => {
   const rpc = await WebWorkerRpcClient.create({ commandMap })
   set(rpc)
 }
@@ -36,16 +37,17 @@ const createAuthProcessRpc = (create: () => Promise<Rpc>): Rpc => {
     async dispose(): Promise<void> {
       const previous = pending
       pending = undefined
-      if (previous) {
-        const rpc = await previous
-        await rpc.dispose()
+      if (!previous) {
+        return
       }
+      const rpc = await previous
+      await rpc.dispose()
     },
-    async invoke(method: string, ...params: readonly unknown[]): Promise<any> {
+    async invoke(method: string, ...params: readonly unknown[]): Promise<unknown> {
       const rpc = await get()
       return rpc.invoke(method, ...params)
     },
-    async invokeAndTransfer(method: string, ...params: readonly unknown[]): Promise<any> {
+    async invokeAndTransfer(method: string, ...params: readonly unknown[]): Promise<unknown> {
       const rpc = await get()
       return rpc.invokeAndTransfer(method, ...params)
     },
@@ -69,7 +71,7 @@ export const initializeAuthProcess = async (): Promise<void> => {
     const failOnClose = async (): Promise<never> => {
       throw await closed
     }
-    const raceClose = (promise: Readonly<Promise<unknown>>): Promise<any> => Promise.race([promise, failOnClose()])
+    const raceClose = (promise: Readonly<Promise<unknown>>): Promise<unknown> => Promise.race([promise, failOnClose()])
     try {
       await raceClose(
         invokeAndTransfer('SendMessagePortToExtensionHostWorker.sendMessagePortToSharedProcess', port1, 'HandleMessagePortForAuthProcess.handleMessagePortForAuthProcess'),
@@ -81,8 +83,8 @@ export const initializeAuthProcess = async (): Promise<void> => {
           port2.removeEventListener('close', handleClose)
           await messagePortRpc.dispose()
         },
-        invoke: (method: string, ...params: readonly unknown[]): Promise<any> => raceClose(messagePortRpc.invoke(method, ...params)),
-        invokeAndTransfer: (method: string, ...params: readonly unknown[]): Promise<any> => raceClose(messagePortRpc.invokeAndTransfer(method, ...params)),
+        invoke: (method: string, ...params: readonly unknown[]): Promise<unknown> => raceClose(messagePortRpc.invoke(method, ...params)),
+        invokeAndTransfer: (method: string, ...params: readonly unknown[]): Promise<unknown> => raceClose(messagePortRpc.invokeAndTransfer(method, ...params)),
         send: messagePortRpc.send,
       }
     } catch (error) {
@@ -157,13 +159,13 @@ export const handleModifiedStatusChange = async (uri: string, modified: boolean)
 }
 
 /**
- * @deprecated
- */
-export const showContextMenu = async (x: number, y: number, id: number, ...args: readonly any[]): Promise<void> => {
+@deprecated
+*/
+export const showContextMenu = async (x: number, y: number, id: number, ...args: readonly unknown[]): Promise<void> => {
   return invoke('ContextMenu.show', x, y, id, ...args)
 }
 
-export const showContextMenu2 = async (uid: number, menuId: any, x: number, y: number, args: any): Promise<void> => {
+export const showContextMenu2 = async (uid: number, menuId: unknown, x: number, y: number, args: unknown): Promise<void> => {
   Assert.number(uid)
   Assert.number(menuId)
   Assert.number(x)
@@ -175,7 +177,7 @@ export const getElectronVersion = async (): Promise<string> => {
   return invoke('Process.getElectronVersion')
 }
 
-export const applyBulkReplacement = async (bulkEdits: readonly any[]): Promise<void> => {
+export const applyBulkReplacement = async (bulkEdits: readonly unknown[]): Promise<void> => {
   await invoke('BulkReplacement.applyBulkReplacement', bulkEdits)
 }
 
@@ -365,7 +367,7 @@ export const getWebViewSecret = async (key: string): Promise<string> => {
   return invoke('WebView.getSecret', key)
 }
 
-export const setWebViewPort = async (uid: number, port: MessagePort, origin: string, portType: any): Promise<void> => {
+export const setWebViewPort = async (uid: number, port: MessagePort, origin: string, portType: unknown): Promise<void> => {
   return invokeAndTransfer('WebView.setPort', uid, port, origin, portType)
 }
 
@@ -373,7 +375,7 @@ export const setFocus = (key: number): Promise<void> => {
   return invoke('Focus.setFocus', key)
 }
 
-export const getFileIcon = async (options: any): Promise<string> => {
+export const getFileIcon = async (options: unknown): Promise<string> => {
   return invoke('IconTheme.getFileIcon', options)
 }
 
@@ -393,11 +395,11 @@ export const disposeEditor = async (uid: number): Promise<void> => {
   return invoke('Viewlet.dispose', uid)
 }
 
-export const handleDebugChange = async (params: any): Promise<void> => {
+export const handleDebugChange = async (params: unknown): Promise<void> => {
   return invoke('Run And Debug.handleChange', params)
 }
 
-export const getFolderIcon = async (options: any): Promise<string> => {
+export const getFolderIcon = async (options: unknown): Promise<string> => {
   return invoke('IconTheme.getFolderIcon', options)
 }
 
@@ -409,7 +411,7 @@ export const closeWidget = async (widgetId: string | number): Promise<void> => {
   return invoke('Viewlet.closeWidget', widgetId)
 }
 
-export const createViewlet = async (viewletModuleId: string, editorUid: number, tabId: number, bounds: any, uri: string): Promise<void> => {
+export const createViewlet = async (viewletModuleId: string, editorUid: number, tabId: number, bounds: unknown, uri: string): Promise<void> => {
   return invoke('Layout.createViewlet', viewletModuleId, editorUid, tabId, bounds, uri)
 }
 
@@ -438,7 +440,7 @@ export const togglePanelView = async (id: string): Promise<void> => {
   return invoke('Panel.toggleView', id)
 }
 
-export const resizeViewlet = async (uid: number, dimensions: any): Promise<readonly any[]> => {
+export const resizeViewlet = async (uid: number, dimensions: unknown): Promise<readonly RpcResult[]> => {
   return invoke('Viewlet.resize', uid, dimensions)
 }
 
@@ -476,7 +478,7 @@ export const sendMessagePortToChatDebugViewWorker = async (port: MessagePort): P
   await invokeAndTransfer('SendMessagePortToExtensionHostWorker.sendMessagePortToChatDebugViewWorker', port, 'HandleMessagePort.handleMessagePort')
 }
 
-export const confirm = async (message: string, options?: any): Promise<boolean> => {
+export const confirm = async (message: string, options?: unknown): Promise<boolean> => {
   const result = await invoke('ConfirmPrompt.prompt', message, options)
   return result
 }
@@ -485,7 +487,7 @@ export const getRecentlyOpened = async (): Promise<readonly string[]> => {
   return invoke(/* RecentlyOpened.getRecentlyOpened */ 'RecentlyOpened.getRecentlyOpened')
 }
 
-export const getKeyBindings = async (): Promise<readonly any[]> => {
+export const getKeyBindings = async (): Promise<readonly RpcResult[]> => {
   return invoke('KeyBindingsInitial.getKeyBindings')
 }
 
@@ -505,7 +507,7 @@ export const readClipBoardText = async (): Promise<string> => {
   return invoke('ClipBoard.readText')
 }
 
-export const writeClipBoardImage = async (blob: any): Promise<void> => {
+export const writeClipBoardImage = async (blob: unknown): Promise<void> => {
   await invoke('ClipBoard.writeImage', /* text */ blob)
 }
 
@@ -517,11 +519,11 @@ export const searchFileFetch = async (uri: string): Promise<readonly string[]> =
   return invoke('ExtensionHost.searchFileWithFetch', uri)
 }
 
-export const showMessageBox = async (options: any): Promise<void> => {
+export const showMessageBox = async (options: unknown): Promise<void> => {
   return invoke('ElectronDialog.showMessageBox', options)
 }
 
-export const handleDebugResumed = async (params: any): Promise<void> => {
+export const handleDebugResumed = async (params: unknown): Promise<void> => {
   await invoke('Run And Debug.handleResumed', params)
 }
 
@@ -529,7 +531,7 @@ export const openWidget = async (name: string): Promise<void> => {
   await invoke('Viewlet.openWidget', name)
 }
 
-export const getIcons = async (requests: readonly any[]): Promise<readonly string[]> => {
+export const getIcons = async (requests: readonly unknown[]): Promise<readonly string[]> => {
   const icons = await invoke('IconTheme.getIcons', requests)
   return icons
 }
@@ -596,17 +598,17 @@ export const sendMessagePortToExtensionManagementWorker = async (port: MessagePo
 }
 
 /**
- * @deprecated Use sendMessagePortToExtensionManagementWorker instead.
- */
+@deprecated Use sendMessagePortToExtensionManagementWorker instead.
+*/
 export const sendMessagePortToExtensionHostWorker = async (port: MessagePort, rpcId: number = 0): Promise<void> => {
   await sendMessagePortToExtensionManagementWorker(port, rpcId)
 }
 
-export const getPreference = async (key: string): Promise<any> => {
+export const getPreference = async (key: string): Promise<RpcResult> => {
   return await invoke('Preferences.get', key)
 }
 
-export const getAllExtensions = async (): Promise<readonly any[]> => {
+export const getAllExtensions = async (): Promise<readonly RpcResult[]> => {
   return invoke('ExtensionManagement.getAllExtensions')
 }
 
@@ -614,13 +616,13 @@ export const rerenderEditor = async (key: string): Promise<void> => {
   return invoke('Editor.rerender', key)
 }
 
-export const handleDebugPaused = async (params: any): Promise<void> => {
+export const handleDebugPaused = async (params: unknown): Promise<void> => {
   await invoke('Run And Debug.handlePaused', params)
 }
 
-export const openUri = async (uri: string, focus?: boolean, options?: any): Promise<void> => {
+export const openUri = async (uri: string, focus?: boolean, options?: unknown): Promise<void> => {
   await invoke('Main.openUri', {
-    ...options,
+    ...(options as Readonly<Record<string, unknown>> | undefined),
     focus,
     uri,
   })
@@ -653,7 +655,7 @@ export const sendMessagePortToDiffWorker = async (port: MessagePort, rpcId: numb
   await invokeAndTransfer('SendMessagePortToExtensionHostWorker.sendMessagePortToDiffWorker', port, command, rpcId)
 }
 
-export const handleDebugScriptParsed = async (script: any): Promise<void> => {
+export const handleDebugScriptParsed = async (script: unknown): Promise<void> => {
   await invoke('Run And Debug.handleScriptParsed', script)
 }
 
@@ -665,11 +667,11 @@ export const getBlob = async (uri: string): Promise<Blob> => {
   return invoke('FileSystem.getBlob', uri)
 }
 
-export const getExtensionCommands = async (): Promise<readonly any[]> => {
+export const getExtensionCommands = async (): Promise<readonly RpcResult[]> => {
   return invoke('ExtensionHost.getCommands')
 }
 
-export const showErrorDialog = async (errorInfo: any): Promise<void> => {
+export const showErrorDialog = async (errorInfo: unknown): Promise<void> => {
   await invoke('ErrorHandling.showErrorDialog', errorInfo)
 }
 
@@ -677,15 +679,15 @@ export const getFolderSize = async (uri: string): Promise<number> => {
   return await invoke('FileSystem.getFolderSize', uri)
 }
 
-export const getExtension = async (id: string): Promise<any> => {
+export const getExtension = async (id: string): Promise<RpcResult> => {
   return invoke('ExtensionManagement.getExtension', id)
 }
 
-export const getMarkdownDom = async (html: string): Promise<any> => {
+export const getMarkdownDom = async (html: string): Promise<RpcResult> => {
   return invoke('Markdown.getVirtualDom', html)
 }
 
-export const renderMarkdown = async (markdown: string, options: any): Promise<any> => {
+export const renderMarkdown = async (markdown: string, options: unknown): Promise<RpcResult> => {
   return invoke('Markdown.renderMarkdown', markdown, options)
 }
 
@@ -737,7 +739,7 @@ export const openUrl = async (uri: string): Promise<void> => {
   await invoke('Open.openUrl', uri)
 }
 
-export const getAllPreferences = async (): Promise<any> => {
+export const getAllPreferences = async (): Promise<RpcResult> => {
   return invoke('Preferences.getAll')
 }
 
