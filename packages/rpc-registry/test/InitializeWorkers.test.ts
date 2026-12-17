@@ -81,7 +81,12 @@ test('initializes main process RPC lazily with source id zero', async () => {
   expect(createEditor).toHaveBeenCalledWith({ commandMap: {}, send: expect.any(Function) })
   const port = {} as MessagePort
   await createEditor.mock.calls[0][0].send(port)
-  expect(rpc.invokeAndTransfer).toHaveBeenCalledWith('SendMessagePortToMainProcess.sendMessagePortToMainProcess', port, 'HandleElectronMessagePort.handleElectronMessagePort', 0)
+  expect(rpc.invokeAndTransfer).toHaveBeenCalledWith(
+    'SendMessagePortToMainProcess.sendMessagePortToMainProcess',
+    port,
+    'HandleElectronMessagePort.handleElectronMessagePort',
+    0,
+  )
   await MainProcess.invoke('test')
   expect(rpc.invoke).toHaveBeenCalledWith('test')
 })
@@ -108,7 +113,12 @@ test('initializes file system RPC with source id 0 and registers it', async () =
   expect(createEditor).toHaveBeenCalledWith({ commandMap: {}, send: expect.any(Function) })
   const port = {} as MessagePort
   await createEditor.mock.calls[0][0].send(port)
-  expect(rpc.invokeAndTransfer).toHaveBeenCalledWith('SendMessagePortToExtensionHostWorker.sendMessagePortToFileSystemWorker', port, 'FileSystem.handleMessagePort', 0)
+  expect(rpc.invokeAndTransfer).toHaveBeenCalledWith(
+    'SendMessagePortToExtensionHostWorker.sendMessagePortToFileSystemWorker',
+    port,
+    'FileSystem.handleMessagePort',
+    0,
+  )
   await FileSystemWorker.invoke('test')
   expect(rpc.invoke).toHaveBeenCalledWith('test')
 })
@@ -119,7 +129,11 @@ test('initializes dialog RPC and registers it', async () => {
   expect(createEditor).toHaveBeenCalledWith({ commandMap: {}, send: expect.any(Function) })
   const port = {} as MessagePort
   await createEditor.mock.calls[0][0].send(port)
-  expect(rpc.invokeAndTransfer).toHaveBeenCalledWith('SendMessagePortToExtensionHostWorker.sendMessagePortToDialogWorker', port, 'HandleMessagePort.handleMessagePort')
+  expect(rpc.invokeAndTransfer).toHaveBeenCalledWith(
+    'SendMessagePortToExtensionHostWorker.sendMessagePortToDialogWorker',
+    port,
+    'HandleMessagePort.handleMessagePort',
+  )
   await DialogWorker.invoke('test')
   expect(rpc.invoke).toHaveBeenCalledWith('test')
 })
@@ -130,7 +144,11 @@ test('initializes drag and drop RPC and registers it', async () => {
   expect(createEditor).toHaveBeenCalledWith({ commandMap: {}, send: expect.any(Function) })
   const port = {} as MessagePort
   await createEditor.mock.calls[0][0].send(port)
-  expect(rpc.invokeAndTransfer).toHaveBeenCalledWith('SendMessagePortToExtensionHostWorker.sendMessagePortToRendererProcess', port, 'DragAndDrop.handleMessagePort')
+  expect(rpc.invokeAndTransfer).toHaveBeenCalledWith(
+    'SendMessagePortToExtensionHostWorker.sendMessagePortToRendererProcess',
+    port,
+    'DragAndDrop.handleMessagePort',
+  )
   await DragAndDropWorker.invoke('test')
   expect(rpc.invoke).toHaveBeenCalledWith('test')
 })
@@ -141,7 +159,12 @@ test('initializes error RPC with source id 0 and registers it', async () => {
   expect(createEditor).toHaveBeenCalledWith({ commandMap: {}, send: expect.any(Function) })
   const port = {} as MessagePort
   await createEditor.mock.calls[0][0].send(port)
-  expect(rpc.invokeAndTransfer).toHaveBeenCalledWith('SendMessagePortToExtensionHostWorker.sendMessagePortToErrorWorker', port, 'Errors.handleMessagePort', 0)
+  expect(rpc.invokeAndTransfer).toHaveBeenCalledWith(
+    'SendMessagePortToExtensionHostWorker.sendMessagePortToErrorWorker',
+    port,
+    'Errors.handleMessagePort',
+    0,
+  )
   await ErrorWorker.invoke('test')
   expect(rpc.invoke).toHaveBeenCalledWith('test')
 })
@@ -152,7 +175,12 @@ test('initializes worker error RPC with the test worker source id', async () => 
   expect(createEditor).toHaveBeenCalledWith({ commandMap: {}, send: expect.any(Function) })
   const port = {} as MessagePort
   await createEditor.mock.calls[0][0].send(port)
-  expect(rpc.invokeAndTransfer).toHaveBeenCalledWith('SendMessagePortToExtensionHostWorker.sendMessagePortToErrorWorker', port, 'Errors.handleMessagePort', RpcId.TestWorker)
+  expect(rpc.invokeAndTransfer).toHaveBeenCalledWith(
+    'SendMessagePortToExtensionHostWorker.sendMessagePortToErrorWorker',
+    port,
+    'Errors.handleMessagePort',
+    RpcId.TestWorker,
+  )
   await ErrorWorker.invoke('test')
   expect(rpc.invoke).toHaveBeenCalledWith('test')
 })

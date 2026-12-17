@@ -6,7 +6,15 @@ const rpc = createLazyRpc(RpcId.FindWidgetWorker)
 
 export const { dispose, invoke, invokeAndTransfer, onDidReset, reset, setFactory } = rpc
 
-export const createInstance = async (instanceId: string, rendererUid: number, x: number, y: number, width: number, height: number, editorUid: number): Promise<void> => {
+export const createInstance = async (
+  instanceId: string,
+  rendererUid: number,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  editorUid: number,
+): Promise<void> => {
   await invoke('FindWidget.createInstance', instanceId, rendererUid, x, y, width, height, editorUid)
 }
 

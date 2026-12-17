@@ -21,7 +21,8 @@ export interface CacheStorageJsonItem {
   readonly value: unknown
 }
 
-export type CacheStorageWriteResult = { readonly success: true } | { readonly success: false; readonly errorCode: 'CACHE_STORAGE_WRITE_FAILED'; readonly errorMessage: string }
+export type CacheStorageWriteResult =
+  { readonly success: true } | { readonly success: false; readonly errorCode: 'CACHE_STORAGE_WRITE_FAILED'; readonly errorMessage: string }
 
 type DatabaseKey = string | number | Readonly<Date> | Readonly<ArrayBuffer> | Readonly<ArrayBufferView<ArrayBuffer>> | readonly DatabaseKey[]
 
@@ -45,9 +46,13 @@ export const getCacheStorageJsonItem = async (
   return invoke('Cache.getCacheStorageJsonItem', request, cacheName, bucketName, bucketOptions)
 }
 
-// Preserve the positional API used by existing CacheWorker clients.
-// eslint-disable-next-line unicorn/prefer-options-parameter
-export const removeCacheStorageItem = async (request: CacheRequest, cacheName?: string, bucketName?: string, bucketOptions?: Readonly<StorageBucketOptions>): Promise<boolean> => {
+export const removeCacheStorageItem = async (
+  request: CacheRequest,
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- Preserve the existing CacheWorker positional API.
+  cacheName?: string,
+  bucketName?: string,
+  bucketOptions?: Readonly<StorageBucketOptions>,
+): Promise<boolean> => {
   return invoke('Cache.removeCacheStorageItem', request, cacheName, bucketName, bucketOptions)
 }
 

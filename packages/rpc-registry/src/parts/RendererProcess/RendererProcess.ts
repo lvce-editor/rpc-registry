@@ -5,11 +5,11 @@ import * as RpcFactory from '../RpcFactory/RpcFactory.ts'
 export const { dispose, invoke, invokeAndTransfer, isConnected, set } = RpcFactory.create(RpcId.RendererProcess)
 
 export const readClipBoardText = async (): Promise<RpcResult> => {
-  return await invoke('ClipBoard.readText')
+  return invoke('ClipBoard.readText')
 }
 
 export const readClipBoard = async (): Promise<RpcResult> => {
-  return await invoke('ClipBoard.read')
+  return invoke('ClipBoard.read')
 }
 
 export const writeClipBoard = async (options: unknown): Promise<void> => {
