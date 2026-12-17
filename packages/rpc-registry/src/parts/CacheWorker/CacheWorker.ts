@@ -46,10 +46,9 @@ export const getCacheStorageJsonItem = async (
   return invoke('Cache.getCacheStorageJsonItem', request, cacheName, bucketName, bucketOptions)
 }
 
-// Preserve the positional API used by existing CacheWorker clients.
-// eslint-disable-next-line unicorn/prefer-options-parameter
 export const removeCacheStorageItem = async (
   request: CacheRequest,
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- Preserve the existing CacheWorker positional API.
   cacheName?: string,
   bucketName?: string,
   bucketOptions?: Readonly<StorageBucketOptions>,
