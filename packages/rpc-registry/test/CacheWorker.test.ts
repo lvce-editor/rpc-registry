@@ -20,7 +20,9 @@ test('cache worker routes all cache storage commands', async () => {
   await expect(Index.CacheWorker.getCacheStorageJsonItem('/missing')).resolves.toBeNull()
   await expect(Index.CacheWorker.removeCacheStorageItem(request)).resolves.toBe(true)
   await expect(Index.CacheWorker.setCacheStorageItem(request, 'body', 'cache', headers, 'bucket', bucketOptions)).resolves.toEqual({ success: true })
-  await expect(Index.CacheWorker.setCacheStorageJsonItem(request, { value: 'json' }, 'cache', 'bucket', bucketOptions)).resolves.toEqual({ success: true })
+  await expect(Index.CacheWorker.setCacheStorageJsonItem(request, { value: 'json' }, 'cache', 'bucket', bucketOptions)).resolves.toEqual({
+    success: true,
+  })
 
   expect(mockRpc.invocations).toEqual([
     ['Cache.getCacheStorageItem', request, 'cache', 'bucket', bucketOptions],

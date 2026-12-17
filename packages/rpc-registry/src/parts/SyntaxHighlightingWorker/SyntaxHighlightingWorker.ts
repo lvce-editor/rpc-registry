@@ -4,7 +4,14 @@ import * as RpcFactory from '../RpcFactory/RpcFactory.ts'
 
 export const { dispose, invoke, invokeAndTransfer, registerMockRpc, set } = RpcFactory.create(RpcId.MarkdownWorker)
 
-export const tokenizeIncremental = (uid: number, languageId: string, oldLine: string, newLine: string, rowIndex: number, minLineY: number): Promise<readonly RpcResult[]> => {
+export const tokenizeIncremental = (
+  uid: number,
+  languageId: string,
+  oldLine: string,
+  newLine: string,
+  rowIndex: number,
+  minLineY: number,
+): Promise<readonly RpcResult[]> => {
   return invoke('TokenizeIncremental.tokenizeIncremental', uid, languageId, oldLine, newLine, rowIndex, minLineY)
 }
 

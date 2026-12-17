@@ -23,7 +23,9 @@ test('sendMessagePortToCacheWorker transfers a cache message port', async () => 
 
   await Index.RendererWorker.sendMessagePortToCacheWorker(port)
 
-  expect(mockRendererRpc.invocations).toEqual([['SendMessagePortToExtensionHostWorker.sendMessagePortToCacheWorker', port, 'CacheWorker.handleMessagePort', 0]])
+  expect(mockRendererRpc.invocations).toEqual([
+    ['SendMessagePortToExtensionHostWorker.sendMessagePortToCacheWorker', port, 'CacheWorker.handleMessagePort', 0],
+  ])
 })
 
 test('index', () => {
@@ -102,7 +104,9 @@ test('sendMessagePortToDialogWorker', async () => {
 
   await Index.RendererWorker.sendMessagePortToDialogWorker(port)
 
-  expect(mockRendererRpc.invocations).toEqual([['SendMessagePortToExtensionHostWorker.sendMessagePortToDialogWorker', port, 'HandleMessagePort.handleMessagePort']])
+  expect(mockRendererRpc.invocations).toEqual([
+    ['SendMessagePortToExtensionHostWorker.sendMessagePortToDialogWorker', port, 'HandleMessagePort.handleMessagePort'],
+  ])
 })
 
 test('prompt', async () => {
@@ -217,7 +221,9 @@ test('sendMessagePortToDragAndDropWorker', async () => {
 
   await Index.RendererWorker.sendMessagePortToDragAndDropWorker(port)
 
-  expect(mockRendererRpc.invocations).toEqual([['SendMessagePortToExtensionHostWorker.sendMessagePortToRendererProcess', port, 'DragAndDrop.handleMessagePort']])
+  expect(mockRendererRpc.invocations).toEqual([
+    ['SendMessagePortToExtensionHostWorker.sendMessagePortToRendererProcess', port, 'DragAndDrop.handleMessagePort'],
+  ])
 })
 
 test('sendMessagePortToMainAreaWorker', async () => {
@@ -292,7 +298,9 @@ test('getFileHandles', async () => {
 })
 
 test('getComponents', async () => {
-  const expected: readonly Index.RendererWorker.ComponentInfo[] = [{ displayName: 'Explorer', domAvailable: true, editable: true, moduleId: 'Explorer', uid: 7 }]
+  const expected: readonly Index.RendererWorker.ComponentInfo[] = [
+    { displayName: 'Explorer', domAvailable: true, editable: true, moduleId: 'Explorer', uid: 7 },
+  ]
   using mockRendererRpc = Index.RendererWorker.registerMockRpc({
     'ComponentState.getComponents'() {
       return expected
@@ -392,7 +400,12 @@ test('deprecated renderer worker extension host port forwards to extension manag
   await Index.RendererWorker.sendMessagePortToExtensionHostWorker(port, Index.RpcId.EditorWorker)
 
   expect(mockRendererRpc.invocations).toEqual([
-    ['SendMessagePortToExtensionHostWorker.sendMessagePortToExtensionManagementWorker', port, 'Extensions.handleMessagePort', Index.RpcId.EditorWorker],
+    [
+      'SendMessagePortToExtensionHostWorker.sendMessagePortToExtensionManagementWorker',
+      port,
+      'Extensions.handleMessagePort',
+      Index.RpcId.EditorWorker,
+    ],
   ])
 })
 

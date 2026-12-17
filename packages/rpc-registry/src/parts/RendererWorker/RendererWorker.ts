@@ -74,7 +74,11 @@ export const initializeAuthProcess = async (): Promise<void> => {
     const raceClose = (promise: Readonly<Promise<unknown>>): Promise<unknown> => Promise.race([promise, failOnClose()])
     try {
       await raceClose(
-        invokeAndTransfer('SendMessagePortToExtensionHostWorker.sendMessagePortToSharedProcess', port1, 'HandleMessagePortForAuthProcess.handleMessagePortForAuthProcess'),
+        invokeAndTransfer(
+          'SendMessagePortToExtensionHostWorker.sendMessagePortToSharedProcess',
+          port1,
+          'HandleMessagePortForAuthProcess.handleMessagePortForAuthProcess',
+        ),
       )
       const messagePortRpc = await PlainMessagePortRpc.create({ commandMap: {}, messagePort: port2 })
       return {
@@ -84,7 +88,8 @@ export const initializeAuthProcess = async (): Promise<void> => {
           await messagePortRpc.dispose()
         },
         invoke: (method: string, ...params: readonly unknown[]): Promise<unknown> => raceClose(messagePortRpc.invoke(method, ...params)),
-        invokeAndTransfer: (method: string, ...params: readonly unknown[]): Promise<unknown> => raceClose(messagePortRpc.invokeAndTransfer(method, ...params)),
+        invokeAndTransfer: (method: string, ...params: readonly unknown[]): Promise<unknown> =>
+          raceClose(messagePortRpc.invokeAndTransfer(method, ...params)),
         send: messagePortRpc.send,
       }
     } catch (error) {
@@ -107,7 +112,12 @@ const initializeLazyTransferPortRpc = async (sendPort: (port: MessagePort) => Pr
 
 export const initializeMainProcess = async (): Promise<void> => {
   await initializeLazyTransferPortRpc(async (port: MessagePort): Promise<void> => {
-    await invokeAndTransfer('SendMessagePortToMainProcess.sendMessagePortToMainProcess', port, 'HandleElectronMessagePort.handleElectronMessagePort', 0)
+    await invokeAndTransfer(
+      'SendMessagePortToMainProcess.sendMessagePortToMainProcess',
+      port,
+      'HandleElectronMessagePort.handleElectronMessagePort',
+      0,
+    )
   }, MainProcess.set)
 }
 
@@ -117,7 +127,13 @@ export const initializeErrorWorkerForWorker = async (sourceId: number = RpcId.Te
 
 export const initializeMainAreaWorkerForWorker = async (sourceId: number = RpcId.TestWorker): Promise<void> => {
   await initializeLazyTransferPortRpc(
-    (port: MessagePort) => invokeAndTransfer('SendMessagePortToExtensionHostWorker.sendMessagePortToMainAreaWorker', port, 'MainArea.handleTestWorkerMessagePort', sourceId),
+    (port: MessagePort) =>
+      invokeAndTransfer(
+        'SendMessagePortToExtensionHostWorker.sendMessagePortToMainAreaWorker',
+        port,
+        'MainArea.handleTestWorkerMessagePort',
+        sourceId,
+      ),
     MainAreaWorker.set,
   )
 }
@@ -455,7 +471,11 @@ export const sendMessagePortToQuickPickWorker = async (port: MessagePort, rpcId:
 }
 
 export const sendMessagePortToSearchProcess = async (port: MessagePort): Promise<void> => {
-  await invokeAndTransfer('SendMessagePortToElectron.sendMessagePortToElectron', port, 'HandleMessagePortForSearchProcess.handleMessagePortForSearchProcess')
+  await invokeAndTransfer(
+    'SendMessagePortToElectron.sendMessagePortToElectron',
+    port,
+    'HandleMessagePortForSearchProcess.handleMessagePortForSearchProcess',
+  )
 }
 
 export const sendMessagePortToChatViewModel = async (port: MessagePort): Promise<void> => {
@@ -471,7 +491,12 @@ export const sendMessagePortToChatToolWorker = async (port: MessagePort): Promis
 }
 
 export const sendMessagePortToChatStorageWorker = async (port: MessagePort, rpcId?: number): Promise<void> => {
-  await invokeAndTransfer('SendMessagePortToExtensionHostWorker.sendMessagePortToChatStorageWorker', port, 'HandleMessagePort.handleMessagePort', rpcId)
+  await invokeAndTransfer(
+    'SendMessagePortToExtensionHostWorker.sendMessagePortToChatStorageWorker',
+    port,
+    'HandleMessagePort.handleMessagePort',
+    rpcId,
+  )
 }
 
 export const sendMessagePortToChatDebugViewWorker = async (port: MessagePort): Promise<void> => {
@@ -605,7 +630,7 @@ export const sendMessagePortToExtensionHostWorker = async (port: MessagePort, rp
 }
 
 export const getPreference = async (key: string): Promise<RpcResult> => {
-  return await invoke('Preferences.get', key)
+  return invoke('Preferences.get', key)
 }
 
 export const getAllExtensions = async (): Promise<readonly RpcResult[]> => {
@@ -643,7 +668,11 @@ export const openUri2 = async ({ focus, selections, uri }: OpenUriOptions): Prom
 }
 
 export const sendMessagePortToSyntaxHighlightingWorker = async (port: MessagePort): Promise<void> => {
-  await invokeAndTransfer('SendMessagePortToSyntaxHighlightingWorker.sendMessagePortToSyntaxHighlightingWorker', port, 'HandleMessagePort.handleMessagePort2')
+  await invokeAndTransfer(
+    'SendMessagePortToSyntaxHighlightingWorker.sendMessagePortToSyntaxHighlightingWorker',
+    port,
+    'HandleMessagePort.handleMessagePort2',
+  )
 }
 
 export const sendMessagePortToBlobWorker = async (port: MessagePort, rpcId: number = 0): Promise<void> => {
@@ -676,7 +705,7 @@ export const showErrorDialog = async (errorInfo: unknown): Promise<void> => {
 }
 
 export const getFolderSize = async (uri: string): Promise<number> => {
-  return await invoke('FileSystem.getFolderSize', uri)
+  return invoke('FileSystem.getFolderSize', uri)
 }
 
 export const getExtension = async (id: string): Promise<RpcResult> => {
@@ -751,7 +780,13 @@ export const getLogsDir = async (): Promise<string> => {
   return invoke('PlatformPaths.getLogsDir')
 }
 
-export const measureTextBlockHeight = async (actualInput: string, fontFamily: string, fontSize: number, lineHeightPx: number | string, width: number): Promise<number> => {
+export const measureTextBlockHeight = async (
+  actualInput: string,
+  fontFamily: string,
+  fontSize: number,
+  lineHeightPx: number | string,
+  width: number,
+): Promise<number> => {
   return invoke(`MeasureTextHeight.measureTextBlockHeight`, actualInput, fontFamily, fontSize, lineHeightPx, width)
 }
 

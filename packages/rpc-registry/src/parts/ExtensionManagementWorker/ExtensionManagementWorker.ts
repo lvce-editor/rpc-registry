@@ -11,7 +11,11 @@ export interface TextDocument {
   readonly uri: string
 }
 
-export const executeCompletionProvider = <TCompletionItem = unknown>(textDocument: TextDocument, offset: number, applicationId?: string): Promise<readonly TCompletionItem[]> => {
+export const executeCompletionProvider = <TCompletionItem = unknown>(
+  textDocument: TextDocument,
+  offset: number,
+  applicationId?: string,
+): Promise<readonly TCompletionItem[]> => {
   if (applicationId !== undefined) {
     return invoke('Extensions.invokeForApplication', applicationId, 'Extensions.executeCompletionProvider', textDocument, offset)
   }
@@ -26,7 +30,15 @@ export const executeResolveCompletionItemProvider = <TCompletionItem extends obj
   applicationId?: string,
 ): Promise<unknown> => {
   if (applicationId !== undefined) {
-    return invoke('Extensions.invokeForApplication', applicationId, 'Extensions.executeResolveCompletionItemProvider', textDocument, offset, name, completionItem)
+    return invoke(
+      'Extensions.invokeForApplication',
+      applicationId,
+      'Extensions.executeResolveCompletionItemProvider',
+      textDocument,
+      offset,
+      name,
+      completionItem,
+    )
   }
   return invoke('Extensions.executeResolveCompletionItemProvider', textDocument, offset, name, completionItem)
 }
