@@ -27,6 +27,7 @@ jest.unstable_mockModule('@lvce-editor/rpc', () => ({
 
 const RendererWorker = await import('../src/parts/RendererWorker/RendererWorker.ts')
 const AuthProcess = await import('../src/parts/AuthProcess/AuthProcess.ts')
+const CacheWorker = await import('../src/parts/CacheWorker/CacheWorker.ts')
 const EditorWorker = await import('../src/parts/EditorWorker/EditorWorker.ts')
 const ErrorWorker = await import('../src/parts/ErrorWorker/ErrorWorker.ts')
 const FileSystemWorker = await import('../src/parts/FileSystemWorker/FileSystemWorker.ts')
@@ -199,6 +200,40 @@ test('initializes worker main area RPC with the test worker source id', async ()
   )
   await MainAreaWorker.invoke('test')
   expect(rpc.invoke).toHaveBeenCalledWith('test')
+})
+
+test('initializes cache RPC lazily with source id 0 and registers it', async () => {
+  RendererWorker.set(rpc)
+  await RendererWorker.initializeCacheWorker()
+  expect(createEditor).toHaveBeenCalledWith({ commandMap: {}, send: expect.any(Function) })
+  expect(rpc.invokeAndTransfer).not.toHaveBeenCalled()
+  const port = {} as MessagePort
+  await createEditor.mock.calls[0][0].send(port)
+  expect(rpc.invokeAndTransfer).toHaveBeenCalledWith(
+    'SendMessagePortToExtensionHostWorker.sendMessagePortToCacheWorker',
+    port,
+    'CacheWorker.handleMessagePort',
+    0,
+  )
+  await CacheWorker.invoke('test')
+  expect(rpc.invoke).toHaveBeenCalledWith('test')
+})
+
+test('registers a fresh lazy RPC after a failed port handoff so the next call can retry', async () => {
+  const error = new Error('cache worker unavailable')
+  const retryRpc: Rpc = { ...rpc, invoke: jest.fn<Rpc['invoke']>(async () => 'retried') }
+  RendererWorker.set({
+    ...rpc,
+    invokeAndTransfer: jest.fn<Rpc['invokeAndTransfer']>(async () => {
+      throw error
+    }),
+  })
+  createEditor.mockResolvedValueOnce(rpc).mockResolvedValueOnce(retryRpc)
+  await RendererWorker.initializeCacheWorker()
+  expect(createEditor).toHaveBeenCalledTimes(1)
+  await expect(createEditor.mock.calls[0][0].send({} as MessagePort)).rejects.toBe(error)
+  expect(createEditor).toHaveBeenCalledTimes(2)
+  await expect(CacheWorker.invoke('test')).resolves.toBe('retried')
 })
 
 test('initializes extension management RPC and registers it', async () => {
