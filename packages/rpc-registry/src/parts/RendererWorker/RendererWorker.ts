@@ -4,6 +4,7 @@ import { LazyTransferMessagePortRpcParent, PlainMessagePortRpc, WebWorkerRpcClie
 import type { RpcResult } from '../RpcResult/RpcResult.ts'
 import type { WidgetLifecycleAttachRequest, WidgetLifecycleRemoveRequest } from '../WidgetLifecycleRequest/WidgetLifecycleRequest.ts'
 import * as AuthProcess from '../AuthProcess/AuthProcess.ts'
+import * as CacheWorker from '../CacheWorker/CacheWorker.ts'
 import * as ClipBoardWorker from '../ClipBoardWorker/ClipBoardWorker.ts'
 import * as DialogWorker from '../DialogWorker/DialogWorker.ts'
 import * as DragAndDropWorker from '../DragAndDropWorker/DragAndDropWorker.ts'
@@ -105,7 +106,15 @@ export const initializeAuthProcess = async (): Promise<void> => {
 const initializeLazyTransferPortRpc = async (sendPort: (port: MessagePort) => Promise<void>, setRpc: (rpc: Rpc) => void): Promise<void> => {
   const rpc = await LazyTransferMessagePortRpcParent.create({
     commandMap: {},
-    send: sendPort,
+    async send(port: MessagePort): Promise<void> {
+      try {
+        await sendPort(port)
+      } catch (error) {
+        // The lazy RPC retains a failed connection promise. Register a fresh one so the next call can retry.
+        await initializeLazyTransferPortRpc(sendPort, setRpc)
+        throw error
+      }
+    },
   })
   setRpc(rpc)
 }
@@ -832,6 +841,10 @@ const send3 = (port: MessagePort): Promise<void> => {
 
 export const initializeTextMeasurementWorker = async (): Promise<void> => {
   await initializeLazyTransferPortRpc(send3, TextMeasurementWorker.set)
+}
+
+export const initializeCacheWorker = async (): Promise<void> => {
+  await initializeLazyTransferPortRpc(sendMessagePortToCacheWorker, CacheWorker.set)
 }
 
 const send4 = (port: MessagePort): Promise<void> => {
