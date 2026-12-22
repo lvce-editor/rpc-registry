@@ -16,15 +16,17 @@ test('cache worker routes all cache storage commands', async () => {
 
   await expect(Index.CacheWorker.getCacheStorageItem(request, 'cache', 'bucket', bucketOptions)).resolves.toBe(cacheItem)
   await expect(Index.CacheWorker.getCacheStorageItem('/missing')).resolves.toBeNull()
-  await expect(Index.CacheWorker.getCacheStorageJsonItem(request)).resolves.toEqual({ value: null })
+  await expect(Index.CacheWorker.getCacheStorageJsonItem(request)).resolves.toStrictEqual({ value: null })
   await expect(Index.CacheWorker.getCacheStorageJsonItem('/missing')).resolves.toBeNull()
   await expect(Index.CacheWorker.removeCacheStorageItem(request)).resolves.toBe(true)
-  await expect(Index.CacheWorker.setCacheStorageItem(request, 'body', 'cache', headers, 'bucket', bucketOptions)).resolves.toEqual({ success: true })
-  await expect(Index.CacheWorker.setCacheStorageJsonItem(request, { value: 'json' }, 'cache', 'bucket', bucketOptions)).resolves.toEqual({
+  await expect(Index.CacheWorker.setCacheStorageItem(request, 'body', 'cache', headers, 'bucket', bucketOptions)).resolves.toStrictEqual({
+    success: true,
+  })
+  await expect(Index.CacheWorker.setCacheStorageJsonItem(request, { value: 'json' }, 'cache', 'bucket', bucketOptions)).resolves.toStrictEqual({
     success: true,
   })
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Cache.getCacheStorageItem', request, 'cache', 'bucket', bucketOptions],
     ['Cache.getCacheStorageItem', '/missing', undefined, undefined, undefined],
     ['Cache.getCacheStorageJsonItem', request, undefined, undefined, undefined],
@@ -50,7 +52,7 @@ test('cache worker routes IndexedDB file handle commands', async () => {
   await expect(Index.CacheWorker.getIndexedDbFileHandle('missing')).resolves.toBeUndefined()
   await expect(Index.CacheWorker.removeIndexedDbFileHandle(key, 'database')).resolves.toBeUndefined()
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['IndexedDb.addIndexedDbFileHandle', key, handle, 'database'],
     ['IndexedDb.getIndexedDbFileHandle', key, undefined],
     ['IndexedDb.getIndexedDbFileHandle', 'missing', undefined],
@@ -70,7 +72,7 @@ test('cache worker routes OPFS commands and propagates failures', async () => {
   await expect(Index.CacheWorker.writeFile('file.txt', writeContent)).resolves.toBeUndefined()
   await expect(Index.CacheWorker.removeFile('file.txt')).resolves.toBeUndefined()
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Opfs.readFile', 'file.txt'],
     ['Opfs.writeFile', 'file.txt', writeContent],
     ['Opfs.removeFile', 'file.txt'],
@@ -88,8 +90,8 @@ test('cache worker has an independent rpc', () => {
 
   expect(Index.BlobWorker.invoke('Blob.blobToBinaryString', blob)).toBe('blob')
   expect(Index.CacheWorker.invoke('Opfs.readFile', 'file.txt')).toBe('cache')
-  expect(blobRpc.invocations).toEqual([['Blob.blobToBinaryString', blob]])
-  expect(cacheRpc.invocations).toEqual([['Opfs.readFile', 'file.txt']])
+  expect(blobRpc.invocations).toStrictEqual([['Blob.blobToBinaryString', blob]])
+  expect(cacheRpc.invocations).toStrictEqual([['Opfs.readFile', 'file.txt']])
 })
 
 test('cache worker propagates rpc rejections', async () => {
@@ -99,5 +101,5 @@ test('cache worker propagates rpc rejections', async () => {
   })
 
   await expect(Index.CacheWorker.readFile('missing.txt')).rejects.toBe(error)
-  expect(mockRpc.invocations).toEqual([['Opfs.readFile', 'missing.txt']])
+  expect(mockRpc.invocations).toStrictEqual([['Opfs.readFile', 'missing.txt']])
 })

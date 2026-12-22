@@ -17,7 +17,7 @@ test('coalesces concurrent launches', async () => {
   const lazyRpc = createLazyRpc(98_001)
   lazyRpc.setFactory(factory)
 
-  await expect(Promise.all([lazyRpc.invoke('one'), lazyRpc.invoke('two')])).resolves.toEqual(['ok', 'ok'])
+  await expect(Promise.all([lazyRpc.invoke('one'), lazyRpc.invoke('two')])).resolves.toStrictEqual(['ok', 'ok'])
   expect(factory).toHaveBeenCalledTimes(1)
 })
 

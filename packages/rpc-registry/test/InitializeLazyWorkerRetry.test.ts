@@ -35,10 +35,10 @@ test('cache worker connects lazily and shares the first connection', async () =>
   using renderer = RendererWorker.registerMockRpc({
     'SendMessagePortToExtensionHostWorker.sendMessagePortToCacheWorker': connect,
   })
-  expect(renderer.invocations).toEqual([])
+  expect(renderer.invocations).toStrictEqual([])
   await expect(
     Promise.all([CacheWorker.getCacheStorageItem('/key', 'measurements'), CacheWorker.getCacheStorageItem('/other', 'measurements')]),
-  ).resolves.toEqual([null, null])
+  ).resolves.toStrictEqual([null, null])
   expect(renderer.invocations).toHaveLength(1)
   await CacheWorker.dispose()
 })
@@ -53,7 +53,7 @@ test('cache worker retries after a failed shared handoff', async () => {
     CacheWorker.getCacheStorageItem('/key', 'measurements'),
     CacheWorker.getCacheStorageItem('/other', 'measurements'),
   ])
-  expect(results).toEqual([
+  expect(results).toStrictEqual([
     { reason: expect.objectContaining({ message: expect.stringContaining('Cache worker unavailable') }), status: 'rejected' },
     { reason: expect.objectContaining({ message: expect.stringContaining('Cache worker unavailable') }), status: 'rejected' },
   ])
@@ -71,7 +71,7 @@ test('text measurement worker retries after a failed handoff', async () => {
     'SendMessagePortToExtensionHostWorker.sendMessagePortToTextMeasurementWorker': send,
   })
   await expect(TextMeasurementWorker.invoke('TextMeasurement.measureTextWidths', ['foo'])).rejects.toThrow('Text measurement worker unavailable')
-  await expect(TextMeasurementWorker.invoke('TextMeasurement.measureTextWidths', ['bar'])).resolves.toEqual([24])
+  await expect(TextMeasurementWorker.invoke('TextMeasurement.measureTextWidths', ['bar'])).resolves.toStrictEqual([24])
   expect(send).toHaveBeenCalledTimes(2)
   expect(renderer.invocations).toHaveLength(2)
   await TextMeasurementWorker.dispose()

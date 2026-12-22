@@ -25,5 +25,5 @@ test('a mock rpc does not count as connected', () => {
   using mockRpc = factory.registerMockRpc({ 'Test.method': () => 1 })
 
   expect(factory.isConnected()).toBe(false)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

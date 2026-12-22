@@ -9,7 +9,7 @@ test('text measurement worker routes text block height commands', async () => {
   await expect(Index.TextMeasurementWorker.measureTextBlockHeight('hello world', 'Arial', 16, 24, 80)).resolves.toBe(42)
   await expect(Index.TextMeasurementWorker.measureTextBlockHeight('hello world', 'Arial', 16, '1.5em', 80)).resolves.toBe(42)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['TextMeasurement.measureTextBlockHeight', 'hello world', 'Arial', 16, 24, 80],
     ['TextMeasurement.measureTextBlockHeight', 'hello world', 'Arial', 16, '1.5em', 80],
   ])
@@ -22,5 +22,5 @@ test('text measurement worker propagates text block height failures', async () =
   })
 
   await expect(Index.TextMeasurementWorker.measureTextBlockHeight('hello world', 'Arial', 16, 24, 80)).rejects.toBe(error)
-  expect(mockRpc.invocations).toEqual([['TextMeasurement.measureTextBlockHeight', 'hello world', 'Arial', 16, 24, 80]])
+  expect(mockRpc.invocations).toStrictEqual([['TextMeasurement.measureTextBlockHeight', 'hello world', 'Arial', 16, 24, 80]])
 })
