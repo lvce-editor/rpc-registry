@@ -9,10 +9,10 @@ test('text measurement worker has an independent rpc', () => {
     'TextMeasurement.measureTextBlockHeight': () => 42,
   })
 
-  expect(Index.IconThemeWorker.invoke('IconTheme.getIcons')).toEqual(['icon'])
+  expect(Index.IconThemeWorker.invoke('IconTheme.getIcons')).toStrictEqual(['icon'])
   expect(Index.TextMeasurementWorker.invoke('TextMeasurement.measureTextBlockHeight', 'hello', 'system-ui', 13, 13, 100)).toBe(42)
-  expect(iconThemeRpc.invocations).toEqual([['IconTheme.getIcons']])
-  expect(textMeasurementRpc.invocations).toEqual([['TextMeasurement.measureTextBlockHeight', 'hello', 'system-ui', 13, 13, 100]])
+  expect(iconThemeRpc.invocations).toStrictEqual([['IconTheme.getIcons']])
+  expect(textMeasurementRpc.invocations).toStrictEqual([['TextMeasurement.measureTextBlockHeight', 'hello', 'system-ui', 13, 13, 100]])
 })
 
 test('sendMessagePortToCacheWorker transfers a cache message port', async () => {
@@ -23,7 +23,7 @@ test('sendMessagePortToCacheWorker transfers a cache message port', async () => 
 
   await Index.RendererWorker.sendMessagePortToCacheWorker(port)
 
-  expect(mockRendererRpc.invocations).toEqual([
+  expect(mockRendererRpc.invocations).toStrictEqual([
     ['SendMessagePortToExtensionHostWorker.sendMessagePortToCacheWorker', port, 'CacheWorker.handleMessagePort', 0],
   ])
 })
@@ -55,7 +55,7 @@ test('applyEdit', async () => {
 
   await Index.EditorWorker.applyEdit(1, changes)
 
-  expect(mockEditorRpc.invocations).toEqual([['Editor.applyEdit2', 1, changes]])
+  expect(mockEditorRpc.invocations).toStrictEqual([['Editor.applyEdit2', 1, changes]])
 })
 
 test('applyEdit with selection changes', async () => {
@@ -75,7 +75,7 @@ test('applyEdit with selection changes', async () => {
 
   await Index.EditorWorker.applyEdit(1, changes, selectionChanges)
 
-  expect(mockEditorRpc.invocations).toEqual([['Editor.applyEdit2', 1, changes, selectionChanges]])
+  expect(mockEditorRpc.invocations).toStrictEqual([['Editor.applyEdit2', 1, changes, selectionChanges]])
 })
 
 test('sendMessagePortToFilePermissionProcess', async () => {
@@ -86,7 +86,7 @@ test('sendMessagePortToFilePermissionProcess', async () => {
 
   await Index.RendererWorker.sendMessagePortToFilePermissionProcess(port, Index.RpcId.DialogWorker)
 
-  expect(mockRendererRpc.invocations).toEqual([
+  expect(mockRendererRpc.invocations).toStrictEqual([
     [
       'SendMessagePortToExtensionHostWorker.sendMessagePortToSharedProcess',
       port,
@@ -104,7 +104,7 @@ test('sendMessagePortToDialogWorker', async () => {
 
   await Index.RendererWorker.sendMessagePortToDialogWorker(port)
 
-  expect(mockRendererRpc.invocations).toEqual([
+  expect(mockRendererRpc.invocations).toStrictEqual([
     ['SendMessagePortToExtensionHostWorker.sendMessagePortToDialogWorker', port, 'HandleMessagePort.handleMessagePort'],
   ])
 })
@@ -121,7 +121,7 @@ test('prompt', async () => {
   })
 
   await expect(Index.DialogWorker.prompt('Replace all?', options)).resolves.toBe(true)
-  expect(mockDialogRpc.invocations).toEqual([['ConfirmPrompt.prompt', 'Replace all?', options]])
+  expect(mockDialogRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', 'Replace all?', options]])
 })
 
 test('showMessageBox', async () => {
@@ -143,7 +143,7 @@ test('showMessageBox', async () => {
 
   await expect(Index.MainProcess.showMessageBox(options)).resolves.toBe(1)
 
-  expect(mockMainProcessRpc.invocations).toEqual([['ElectronDialog.showMessageBox', options]])
+  expect(mockMainProcessRpc.invocations).toStrictEqual([['ElectronDialog.showMessageBox', options]])
 })
 
 test('deleteSecret', async () => {
@@ -153,7 +153,7 @@ test('deleteSecret', async () => {
 
   await expect(Index.MainProcess.deleteSecret('sample.extension', 'token')).resolves.toBeUndefined()
 
-  expect(mockMainProcessRpc.invocations).toEqual([['SecretStorage.delete', 'sample.extension', 'token']])
+  expect(mockMainProcessRpc.invocations).toStrictEqual([['SecretStorage.delete', 'sample.extension', 'token']])
 })
 
 test('getSecret', async () => {
@@ -165,7 +165,7 @@ test('getSecret', async () => {
 
   await expect(Index.MainProcess.getSecret('sample.extension', 'token')).resolves.toBe('stored-token')
 
-  expect(mockMainProcessRpc.invocations).toEqual([['SecretStorage.get', 'sample.extension', 'token']])
+  expect(mockMainProcessRpc.invocations).toStrictEqual([['SecretStorage.get', 'sample.extension', 'token']])
 })
 
 test('getWorkerMemoryUsage', async () => {
@@ -177,7 +177,7 @@ test('getWorkerMemoryUsage', async () => {
   })
 
   await expect(Index.MainProcess.getWorkerMemoryUsage(12, 'workers-view')).resolves.toBe(expected)
-  expect(mockMainProcessRpc.invocations).toEqual([['ElectronDeveloper.getWorkerMemoryUsage', 12, 'workers-view']])
+  expect(mockMainProcessRpc.invocations).toStrictEqual([['ElectronDeveloper.getWorkerMemoryUsage', 12, 'workers-view']])
 })
 
 test('getWorkerMemoryUsage returns null', async () => {
@@ -188,7 +188,7 @@ test('getWorkerMemoryUsage returns null', async () => {
   })
 
   await expect(Index.MainProcess.getWorkerMemoryUsage(12, 'workers-view')).resolves.toBeNull()
-  expect(mockMainProcessRpc.invocations).toEqual([['ElectronDeveloper.getWorkerMemoryUsage', 12, 'workers-view']])
+  expect(mockMainProcessRpc.invocations).toStrictEqual([['ElectronDeveloper.getWorkerMemoryUsage', 12, 'workers-view']])
 })
 
 test('getWorkerMemoryUsage propagates rejection', async () => {
@@ -200,7 +200,7 @@ test('getWorkerMemoryUsage propagates rejection', async () => {
   })
 
   await expect(Index.MainProcess.getWorkerMemoryUsage(12, 'workers-view')).rejects.toBe(error)
-  expect(mockMainProcessRpc.invocations).toEqual([['ElectronDeveloper.getWorkerMemoryUsage', 12, 'workers-view']])
+  expect(mockMainProcessRpc.invocations).toStrictEqual([['ElectronDeveloper.getWorkerMemoryUsage', 12, 'workers-view']])
 })
 
 test('storeSecret', async () => {
@@ -210,7 +210,7 @@ test('storeSecret', async () => {
 
   await expect(Index.MainProcess.storeSecret('sample.extension', 'token', 'plain-text')).resolves.toBeUndefined()
 
-  expect(mockMainProcessRpc.invocations).toEqual([['SecretStorage.store', 'sample.extension', 'token', 'plain-text']])
+  expect(mockMainProcessRpc.invocations).toStrictEqual([['SecretStorage.store', 'sample.extension', 'token', 'plain-text']])
 })
 
 test('sendMessagePortToDragAndDropWorker', async () => {
@@ -221,7 +221,7 @@ test('sendMessagePortToDragAndDropWorker', async () => {
 
   await Index.RendererWorker.sendMessagePortToDragAndDropWorker(port)
 
-  expect(mockRendererRpc.invocations).toEqual([
+  expect(mockRendererRpc.invocations).toStrictEqual([
     ['SendMessagePortToExtensionHostWorker.sendMessagePortToRendererProcess', port, 'DragAndDrop.handleMessagePort'],
   ])
 })
@@ -234,7 +234,7 @@ test('sendMessagePortToMainAreaWorker', async () => {
 
   await Index.RendererWorker.sendMessagePortToMainAreaWorker(port, Index.RpcId.TestWorker)
 
-  expect(mockRendererRpc.invocations).toEqual([
+  expect(mockRendererRpc.invocations).toStrictEqual([
     ['SendMessagePortToExtensionHostWorker.sendMessagePortToMainAreaWorker', port, 'MainArea.handleTestWorkerMessagePort', Index.RpcId.TestWorker],
   ])
 })
@@ -247,7 +247,7 @@ test('sendMessagePortToRendererProcess', async () => {
 
   await Index.RendererWorker.sendMessagePortToRendererProcess(port, 'MenuWorker')
 
-  expect(mockRendererRpc.invocations).toEqual([
+  expect(mockRendererRpc.invocations).toStrictEqual([
     ['SendMessagePortToExtensionHostWorker.sendMessagePortToRendererProcess', port, 'HandleMessagePort.handleMessagePort', 'MenuWorker'],
   ])
 })
@@ -260,8 +260,8 @@ test('getDroppedFilesByDropId', async () => {
     },
   })
 
-  await expect(Index.DragAndDropWorker.getDroppedFilesByDropId(7)).resolves.toEqual([file])
-  expect(mockDragAndDropRpc.invocations).toEqual([['DragAndDrop.getDroppedFilesByDropId', 7]])
+  await expect(Index.DragAndDropWorker.getDroppedFilesByDropId(7)).resolves.toStrictEqual([file])
+  expect(mockDragAndDropRpc.invocations).toStrictEqual([['DragAndDrop.getDroppedFilesByDropId', 7]])
 })
 
 test('getDropData', async () => {
@@ -275,8 +275,10 @@ test('getDropData', async () => {
     },
   })
 
-  await expect(Index.RendererWorker.getDropData(7, options)).resolves.toEqual([{ index: 0, kind: 'string', type: 'text/plain', value: 'hello' }])
-  expect(mockRendererRpc.invocations).toEqual([['DropData.get', 7, options]])
+  await expect(Index.RendererWorker.getDropData(7, options)).resolves.toStrictEqual([
+    { index: 0, kind: 'string', type: 'text/plain', value: 'hello' },
+  ])
+  expect(mockRendererRpc.invocations).toStrictEqual([['DropData.get', 7, options]])
 })
 
 test('getFileHandles', async () => {
@@ -294,7 +296,7 @@ test('getFileHandles', async () => {
   })
 
   await expect(Index.RendererWorker.getFileHandles([1])).resolves.toBe(expected)
-  expect(mockRendererRpc.invocations).toEqual([['FileHandles.get', [1]]])
+  expect(mockRendererRpc.invocations).toStrictEqual([['FileHandles.get', [1]]])
 })
 
 test('getComponents', async () => {
@@ -308,7 +310,7 @@ test('getComponents', async () => {
   })
 
   await expect(Index.RendererWorker.getComponents()).resolves.toBe(expected)
-  expect(mockRendererRpc.invocations).toEqual([['ComponentState.getComponents']])
+  expect(mockRendererRpc.invocations).toStrictEqual([['ComponentState.getComponents']])
 })
 
 test('new drag and drop session methods', async () => {
@@ -322,14 +324,14 @@ test('new drag and drop session methods', async () => {
     },
   })
 
-  await expect(Index.DragAndDropWorker.getDroppedItemsByDropId(3, true)).resolves.toEqual({
+  await expect(Index.DragAndDropWorker.getDroppedItemsByDropId(3, true)).resolves.toStrictEqual({
     files: [],
     strings: [],
     uris: ['file:///notes.txt'],
   })
-  await expect(Index.DragAndDropWorker.getDroppedUrisByDropId(4, false)).resolves.toEqual(['file:///notes.txt'])
+  await expect(Index.DragAndDropWorker.getDroppedUrisByDropId(4, false)).resolves.toStrictEqual(['file:///notes.txt'])
   await Index.DragAndDropWorker.discardDrop(6)
-  expect(mockDragAndDropRpc.invocations).toEqual([
+  expect(mockDragAndDropRpc.invocations).toStrictEqual([
     ['DragAndDrop.getDroppedItemsByDropId', 3, true],
     ['DragAndDrop.getDroppedUrisByDropId', 4, false],
     ['DragAndDrop.discardDrop', 6],
@@ -357,7 +359,7 @@ test('getSettingsItems2', async () => {
   })
 
   await expect(Index.SettingsWorker.getSettingsItems2()).resolves.toBe(expected)
-  expect(mockSettingsRpc.invocations).toEqual([['SettingsWorker.getSettingsItems2']])
+  expect(mockSettingsRpc.invocations).toStrictEqual([['SettingsWorker.getSettingsItems2']])
 })
 
 test('getTabs', async () => {
@@ -375,7 +377,7 @@ test('getTabs', async () => {
   })
 
   await expect(Index.SettingsWorker.getTabs()).resolves.toBe(expected)
-  expect(mockSettingsRpc.invocations).toEqual([['SettingsWorker.getTabs']])
+  expect(mockSettingsRpc.invocations).toStrictEqual([['SettingsWorker.getTabs']])
 })
 
 test('deprecated editor worker extension host port forwards to extension management worker', async () => {
@@ -387,7 +389,9 @@ test('deprecated editor worker extension host port forwards to extension managem
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   await Index.EditorWorker.sendMessagePortToExtensionHostWorker(port)
 
-  expect(mockEditorRpc.invocations).toEqual([['SendMessagePortToExtensionManagementWorker.sendMessagePortToExtensionManagementWorker', port, 0]])
+  expect(mockEditorRpc.invocations).toStrictEqual([
+    ['SendMessagePortToExtensionManagementWorker.sendMessagePortToExtensionManagementWorker', port, 0],
+  ])
 })
 
 test('deprecated renderer worker extension host port forwards to extension management worker', async () => {
@@ -399,7 +403,7 @@ test('deprecated renderer worker extension host port forwards to extension manag
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   await Index.RendererWorker.sendMessagePortToExtensionHostWorker(port, Index.RpcId.EditorWorker)
 
-  expect(mockRendererRpc.invocations).toEqual([
+  expect(mockRendererRpc.invocations).toStrictEqual([
     [
       'SendMessagePortToExtensionHostWorker.sendMessagePortToExtensionManagementWorker',
       port,
@@ -419,7 +423,7 @@ test('openUri', async () => {
     startRowIndex: 2,
   })
 
-  expect(mockRendererRpc.invocations).toEqual([
+  expect(mockRendererRpc.invocations).toStrictEqual([
     [
       'Main.openUri',
       {
@@ -444,7 +448,7 @@ test('openUri2', async () => {
     uri: 'file:///workspace/App.tsx',
   })
 
-  expect(mockRendererRpc.invocations).toEqual([
+  expect(mockRendererRpc.invocations).toStrictEqual([
     [
       'Main.openUri',
       {
@@ -461,7 +465,7 @@ test('enableWorkspace forwards the extension id', async () => {
     'Extensions.enableWorkspace'() {},
   })
   await Index.ExtensionManagementWorker.enableWorkspace('test.extension')
-  expect(rpc.invocations).toEqual([['Extensions.enableWorkspace', 'test.extension']])
+  expect(rpc.invocations).toStrictEqual([['Extensions.enableWorkspace', 'test.extension']])
 })
 
 test('getAllExtensions forwards the environment and returns extensions', async () => {
@@ -470,7 +474,7 @@ test('getAllExtensions forwards the environment and returns extensions', async (
     'Extensions.getAllExtensions': () => extensions,
   })
   expect(await Index.ExtensionManagementWorker.getAllExtensions('/assets', 1)).toBe(extensions)
-  expect(rpc.invocations).toEqual([['Extensions.getAllExtensions', '/assets', 1]])
+  expect(rpc.invocations).toStrictEqual([['Extensions.getAllExtensions', '/assets', 1]])
 })
 
 test('executeCompletionProvider forwards its typed document and offset', async () => {
@@ -479,8 +483,8 @@ test('executeCompletionProvider forwards its typed document and offset', async (
   })
   const textDocument = { documentId: 1, languageId: 'typescript', text: 'const test = 1', uri: 'file:///test.ts' }
   const completions = await Index.ExtensionManagementWorker.executeCompletionProvider<{ readonly label: string }>(textDocument, 10)
-  expect(completions).toEqual([{ label: 'test' }])
-  expect(rpc.invocations).toEqual([['Extensions.executeCompletionProvider', textDocument, 10]])
+  expect(completions).toStrictEqual([{ label: 'test' }])
+  expect(rpc.invocations).toStrictEqual([['Extensions.executeCompletionProvider', textDocument, 10]])
 })
 
 test('executeCompletionProvider preserves application routing', async () => {
@@ -489,8 +493,10 @@ test('executeCompletionProvider preserves application routing', async () => {
   })
   const textDocument = { documentId: 1, languageId: 'typescript', text: 'const test = 1', uri: 'file:///test.ts' }
   const completions = await Index.ExtensionManagementWorker.executeCompletionProvider(textDocument, 10, 'application-1')
-  expect(completions).toEqual([{ label: 'test' }])
-  expect(rpc.invocations).toEqual([['Extensions.invokeForApplication', 'application-1', 'Extensions.executeCompletionProvider', textDocument, 10]])
+  expect(completions).toStrictEqual([{ label: 'test' }])
+  expect(rpc.invocations).toStrictEqual([
+    ['Extensions.invokeForApplication', 'application-1', 'Extensions.executeCompletionProvider', textDocument, 10],
+  ])
 })
 
 test('executeResolveCompletionItemProvider preserves application routing and undefined results', async () => {
@@ -501,7 +507,7 @@ test('executeResolveCompletionItemProvider preserves application routing and und
   const completionItem = { label: 'test' }
   const result = await Index.ExtensionManagementWorker.executeResolveCompletionItemProvider(textDocument, 10, 'test', completionItem, 'application-1')
   expect(result).toBeUndefined()
-  expect(rpc.invocations).toEqual([
+  expect(rpc.invocations).toStrictEqual([
     ['Extensions.invokeForApplication', 'application-1', 'Extensions.executeResolveCompletionItemProvider', textDocument, 10, 'test', completionItem],
   ])
 })
