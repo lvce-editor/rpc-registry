@@ -642,6 +642,10 @@ export const getPreference = async (key: string): Promise<RpcResult> => {
   return invoke('Preferences.get', key)
 }
 
+export const getPreferences = async (keys: readonly string[]): Promise<readonly RpcResult[]> => {
+  return invoke('Preferences.getMany', keys)
+}
+
 export const getAllExtensions = async (): Promise<readonly RpcResult[]> => {
   return invoke('ExtensionManagement.getAllExtensions')
 }
